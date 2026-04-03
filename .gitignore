@@ -1,0 +1,10 @@
+# Dossiers de dépendances
+node_modules/
+email-backend/node_modules/
+
+# Fichiers de configuration sensibles
+.env
+email-backend/.env
+
+# Fichiers système
+.DS_Store

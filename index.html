@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel DMWM — Bureau Conseil</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<!--  PAGE DE CONNEXION -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="logo_dmwm.jpg" alt="Logo DMWM" onerror="this.style.display='none'">
+      <h1>Bureau Conseil</h1>
+      <p>Panel de Contrôle — DMWM</p>
+    </div>
+    <div class="login-divider"></div>
+
+    <div class="error-banner" id="loginError">
+      <span>✗</span>
+      <span>Email ou mot de passe incorrect</span>
+    </div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="form-group">
+        <label for="loginEmail">Adresse email</label>
+        <input type="email" id="loginEmail" required placeholder="votre@email.com" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Mot de passe</label>
+        <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-login">🔓 Se connecter</button>
+    </form>
+  </div>
+</div>
+
+<!--  APPLICATION PRINCIPALE -->
+<div class="app-shell" id="appShell">
+
+  <!-- Hamburger (mobile) -->
+  <button class="hamburger" id="hamburger" aria-label="Ouvrir le menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo_dmwm.jpg" alt="DMWM" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <h2>Bureau Conseil</h2>
+        <span>DMWM Panel</span>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">A</div>
+      <div class="user-info-text">
+        <strong id="sidebarUserName">Administrateur</strong>
+        <div class="user-role-badge" id="sidebarUserRole">Super Admin</div>
+      </div>
+    </div>
+
+    <ul class="nav-menu">
+      <li class="nav-section-label">Navigation</li>
+
+      <li class="nav-item">
+        <a class="nav-link active" data-tab="dashboard" id="nav-dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+      </li>
+      <li class="nav-item" id="nav-management" style="display:none">
+        <a class="nav-link" data-tab="management">
+          <span class="nav-icon">👥</span> Membres
+        </a>
+      </li>
+
+      <li class="nav-section-label">Communication</li>
+
+      <li class="nav-item" id="nav-messages" style="display:none">
+        <a class="nav-link" data-tab="messages">
+          <span class="nav-icon">📨</span> Messagerie Groupe
+        </a>
+      </li>
+      <li class="nav-item" id="nav-comptesRendus" style="display:none">
+        <a class="nav-link" data-tab="comptesRendus">
+          <span class="nav-icon">📄</span> Comptes Rendus
+        </a>
+      </li>
+
+      <li class="nav-section-label">Administration</li>
+
+      <li class="nav-item" id="nav-visitors" style="display:none">
+        <a class="nav-link" data-tab="visitors">
+          <span class="nav-icon">🪪</span> Comptes Visiteur
+        </a>
+      </li>
+      <li class="nav-item" id="nav-admins" style="display:none">
+        <a class="nav-link" data-tab="admins">
+          <span class="nav-icon">👑</span> Gestion Admins
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout-sidebar" id="btnLogout">
+        <span>🚪</span> Déconnexion
+      </button>
+    </div>
+  </nav>
+
+  <!--  MAIN CONTENT  -->
+  <div class="main-content">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title">Panel de Contrôle</div>
+          <div class="topbar-subtitle" id="topbarSubtitle">Dashboard Général</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-topbar" id="changePasswordBtn" title="Changer mon mot de passe">
+          🔑 Mot de passe
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!--  PAGE : Dashboard  -->
+    <div class="page-content active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-tile">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="dashTotal">0</div>
+          <div class="stat-label">Membres Totaux</div>
+        </div>
+        <div class="stat-tile gold">
+          <div class="stat-icon">🏅</div>
+          <div class="stat-value" id="dashTitulaires">0</div>
+          <div class="stat-label">Membres Titulaires</div>
+        </div>
+        <div class="stat-tile earth">
+          <div class="stat-icon">🌐</div>
+          <div class="stat-value" id="dashElargis">0</div>
+          <div class="stat-label">Membres Élargis</div>
+        </div>
+        <div class="stat-tile success">
+          <div class="stat-icon">🏛</div>
+          <div class="stat-value" id="dashCommissions">7</div>
+          <div class="stat-label">Commissions</div>
+        </div>
+      </div>
+
+      <!-- Table Titulaires -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">
+            🏅 Membres Officiels (Titulaires)
+          </div>
+          <span id="countTitulaires" style="font-size:.85rem;color:var(--earth-light)"></span>
+        </div>
+        <div class="section-card-body">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nom Complet</th><th>Commission</th><th>Fonction</th>
+                  <th>Section</th><th>Téléphone</th><th>Email</th><th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTitulaires"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Élargis -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">
+            🌐 Membres Élargis
+          </div>
+          <span id="countElargis" style="font-size:.85rem;color:var(--earth-light)"></span>
+        </div>
+        <div class="section-card-body">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nom Complet</th><th>Commission</th><th>Fonction</th>
+                  <th>Section</th><th>Téléphone</th><th>Email</th><th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyElargis"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--  PAGE : Gestion Membres -->
+    <div class="page-content" id="page-management">
+      <div class="stats-row" style="margin-bottom:20px">
+        <div class="stat-tile"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total</div></div>
+        <div class="stat-tile gold"><div class="stat-value" id="statTitulaires">0</div><div class="stat-label">Titulaires</div></div>
+        <div class="stat-tile earth"><div class="stat-value" id="statElargis">0</div><div class="stat-label">Élargis</div></div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="search-field">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="memberSearch" placeholder="Rechercher un membre…" autocomplete="off">
+        </div>
+        <div class="filters-wrap">
+          <button class="btn btn-filter active" data-filter="tous">Tous</button>
+          <button class="btn btn-filter" data-filter="titulaires">Titulaires</button>
+          <button class="btn btn-filter" data-filter="elargis">Élargis</button>
+          <button class="btn btn-filter" data-filter="Points Focaux">PF</button>
+          <button class="btn btn-filter" data-filter="Commission Administrative">CA</button>
+          <button class="btn btn-filter" data-filter="CTC">CTC</button>
+          <button class="btn btn-filter" data-filter="CIPS">CIPS</button>
+          <button class="btn btn-filter" data-filter="Logistique">Log.</button>
+          <button class="btn btn-filter" data-filter="Soxnas">Soxnas</button>
+          <button class="btn btn-filter" data-filter="Skils academy">Skils</button>
+        </div>
+        <button class="btn btn-primary" id="addMemberBtn" style="display:none">➕ Ajouter</button>
+        <button class="btn btn-ghost" id="exportBtn" style="display:none">📥 Exporter CSV</button>
+      </div>
+
+      <div id="membersContainer">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <!-- PAGE : Messagerie Groupe  -->
+    <div class="page-content" id="page-messages">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px" class="msg-grid">
+
+        <!-- Email groupe -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">📧 Email Groupé</div>
+          </div>
+          <div style="padding:22px">
+            <div class="recipients-summary" id="emailRecipientsSummary">Chargement…</div>
+            <form id="emailGroupForm">
+              <div class="form-group">
+                <label>Objet *</label>
+                <input type="text" id="emailSubject" required placeholder="Objet du message">
+              </div>
+              <div class="form-group">
+                <label>Message *</label>
+                <textarea id="emailMessage" required rows="6" placeholder="Rédigez votre message ici…"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" id="btnSendEmail" style="width:100%">📧 Envoyer les emails</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- WhatsApp groupe -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="section-card-title">💬 WhatsApp Groupé</div>
+          </div>
+          <div style="padding:22px">
+            <div class="recipients-summary" id="waRecipientsSummary">Chargement…</div>
+            <form id="waGroupForm">
+              <div class="form-group">
+                <label>Message *</label>
+                <textarea id="waMessage" required rows="8" placeholder="Rédigez votre message WhatsApp ici…"></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold" id="btnSendWA" style="width:100%">💬 Envoyer WhatsApp</button>
+            </form>
+            <div id="waLinksList" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE : Comptes Rendus  -->
+    <div class="page-content" id="page-comptesRendus">
+      <div class="section-card" id="crUploadSection">
+        <div class="section-card-header">
+          <div class="section-card-title">📤 Déposer un Compte Rendu</div>
+        </div>
+        <div class="form-section">
+          <form id="crForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Titre *</label>
+                <input type="text" id="crTitre" required placeholder="Ex : Réunion du 15 janvier 2025">
+              </div>
+              <div class="form-group">
+                <label>Date de la réunion</label>
+                <input type="date" id="crDate">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Fichier PDF *</label>
+              <input type="file" id="crFile" accept=".pdf" required>
+              <span class="form-hint">Taille max : 2 Mo · Limite : 70 comptes rendus</span>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">📤 Déposer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">📋 Liste des Comptes Rendus</div>
+          <span id="crCount" style="font-size:.85rem;color:var(--earth-light)"></span>
+        </div>
+        <div class="section-card-body" id="crList">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!--  PAGE : Comptes Visiteur  -->
+    <div class="page-content" id="page-visitors">
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">➕ Créer un Compte Visiteur</div>
+        </div>
+        <div class="form-section">
+          <p style="font-size:.85rem;color:var(--earth-light);margin-bottom:16px">
+            Les visiteurs accèdent au Dashboard. Attribuez-leur des privilèges supplémentaires via le bouton <strong>Privilèges</strong>.
+          </p>
+          <form id="visitorForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="visitorEmail" required placeholder="visiteur@exemple.com">
+              </div>
+              <div class="form-group">
+                <label>Mot de passe *</label>
+                <input type="password" id="visitorPassword" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nom (optionnel)</label>
+              <input type="text" id="visitorName" placeholder="Nom affiché">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">➕ Créer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">👤 Comptes Existants</div>
+          <span id="visitorsCount" style="font-size:.85rem;color:var(--earth-light)"></span>
+        </div>
+        <div id="visitorsList"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!--  PAGE : Gestion Admins  -->
+    <div class="page-content" id="page-admins">
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">➕ Créer un Compte Admin</div>
+        </div>
+        <div class="form-section">
+          <p style="font-size:.85rem;color:var(--earth-light);margin-bottom:16px">
+            Les admins ont des privilèges gérés par le super admin. Configurez leurs accès via <strong>Privilèges</strong>.
+          </p>
+          <form id="adminForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="adminFormEmail" required placeholder="admin@exemple.com">
+              </div>
+              <div class="form-group">
+                <label>Mot de passe *</label>
+                <input type="password" id="adminFormPassword" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nom (optionnel)</label>
+              <input type="text" id="adminFormName" placeholder="Nom affiché">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">➕ Créer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">👑 Administrateurs</div>
+          <span id="adminsCount" style="font-size:.85rem;color:var(--earth-light)"></span>
+        </div>
+        <div id="adminsList"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!--MODALES -->
+
+<!-- Modal Membre -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="memberModalTitle">➕ Ajouter un Membre</h2>
+      <button class="modal-close" id="closeMemberModal">&times;</button>
+    </div>
+    <form id="memberForm">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prénom *</label>
+            <input type="text" id="mPrenom" required>
+          </div>
+          <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" id="mNom" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Section de rattachement *</label>
+          <input type="text" id="mSection" required placeholder="Ex : Section 07C">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Commission *</label>
+            <select id="mCommission" required>
+              <option value="">— Sélectionner —</option>
+              <option value="Points Focaux">Points Focaux</option>
+              <option value="Commission Administrative">Commission Administrative</option>
+              <option value="CTC">CTC</option>
+              <option value="CIPS">CIPS</option>
+              <option value="Logistique">Logistique</option>
+              <option value="Soxnas">Soxnas</option>
+              <option value="Skils academy">Skils Academy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type *</label>
+            <select id="mType" required>
+              <option value="titulaire">Titulaire</option>
+              <option value="elargi">Élargi</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fonction *</label>
+          <input type="text" id="mFonction" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Téléphone *</label>
+            <input type="tel" id="mTelephone" required placeholder="+221 XX XXX XX XX">
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="mEmail" required>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+        <button type="button" class="btn btn-ghost" id="cancelMemberModal">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Privilèges Visiteur -->
+<div class="modal-overlay" id="privilegesModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>⚙️ Privilèges du Visiteur</h2>
+      <button class="modal-close" id="closePrivilegesModal">&times;</button>
+    </div>
+    <form id="privilegesForm">
+      <div class="modal-body">
+        <p style="font-size:.85rem;color:var(--earth-light);margin-bottom:16px" id="privilegesEmail"></p>
+        <div class="privileges-box">
+          <label class="privilege-check"><input type="checkbox" id="privViewMembers"> Voir la gestion des membres</label>
+          <label class="privilege-check"><input type="checkbox" id="privEditMembers"> Modifier / supprimer des membres</label>
+          <label class="privilege-check"><input type="checkbox" id="privExport"> Exporter les données</label>
+          <label class="privilege-check"><input type="checkbox" id="privViewCR"> Voir les comptes rendus PDF</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+        <button type="button" class="btn btn-ghost" id="cancelPrivilegesModal">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Privilèges Admin -->
+<div class="modal-overlay" id="adminPrivModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>⚙️ Privilèges Admin</h2>
+      <button class="modal-close" id="closeAdminPrivModal">&times;</button>
+    </div>
+    <form id="adminPrivForm">
+      <div class="modal-body">
+        <p style="font-size:.85rem;color:var(--earth-light);margin-bottom:16px" id="adminPrivEmail"></p>
+        <div class="privileges-box">
+          <label class="privilege-check"><input type="checkbox" id="apMembers"> Gérer les membres</label>
+          <label class="privilege-check"><input type="checkbox" id="apVisitors"> Gérer les comptes visiteurs</label>
+          <label class="privilege-check"><input type="checkbox" id="apCR"> Gérer les comptes rendus</label>
+          <label class="privilege-check"><input type="checkbox" id="apExport"> Exporter les données</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+        <button type="button" class="btn btn-ghost" id="cancelAdminPrivModal">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Changer mot de passe -->
+<div class="modal-overlay" id="changePasswordModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🔑 Changer mon Mot de Passe</h2>
+      <button class="modal-close" id="closeChangePasswordModal">&times;</button>
+    </div>
+    <form id="changePwdForm">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Mot de passe actuel *</label>
+          <input type="password" id="cpCurrent" required placeholder="Mot de passe actuel">
+        </div>
+        <div class="form-group">
+          <label>Nouveau mot de passe *</label>
+          <input type="password" id="cpNew" required minlength="6" placeholder="Min. 6 caractères">
+        </div>
+        <div class="form-group">
+          <label>Confirmer *</label>
+          <input type="password" id="cpConfirm" required placeholder="Confirmer le nouveau mot de passe">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">✅ Modifier</button>
+        <button type="button" class="btn btn-ghost" id="cancelChangePasswordModal">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Notification sécurité -->
+<div class="security-notice" id="securityNotice">⚠️ Action non autorisée</div>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/security.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
